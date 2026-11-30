@@ -2,7 +2,8 @@
 
 > **Privacy-first AI learning workspace with document synthesis and study workflows.**
 
-🔗 **Live Portfolio & Sandboxes:** [productbyronee.me](https://productbyronee.me)
+🚀 **Live Interactive Demo:** [Launch App](https://private-ai-study-stu-m7vn.bolt.host/)  
+🌐 **Full Executive Portfolio:** [productbyronee.me](https://productbyronee.me)
 
 ## Overview
 **Private AI Study Studio** enables students, researchers, and professionals to synthesize dense study materials, generate active-recall quizzes, and map core concepts inside a distraction-free, privacy-conscious workspace.
