@@ -2,7 +2,7 @@
 
 > Privacy-first AI study workspace for document synthesis and active-recall practice.
 
-🚀 **Live Interactive Demo:** [Launch App](https://private-ai-study-stu-m7vn.bolt.host)  
+🚀 **Live Interactive Demo:** [Launch App](https://studystudio.productbyronee.me)  
 🌐 **Full Executive Portfolio:** [productbyronee.me](https://productbyronee.me)
 
 ---
