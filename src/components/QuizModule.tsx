@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Check, X, ListChecks, ToggleLeft, Award, RotateCcw, Quote } from 'lucide-react';
 import type { QuizQuestion, QuizResult, QuizSession } from '@/types';
+import { safePercent } from '@/logic.js';
 
 type Props = {
   questions: QuizQuestion[];
@@ -72,7 +73,7 @@ export default function QuizModule({ questions, onComplete, onAnswer, finishedSe
   }
 
   if (done) {
-    const pct = Math.round((score / questions.length) * 100);
+    const pct = safePercent(score, questions.length);
     return (
       <div className="flex h-full flex-col items-center justify-center gap-5 p-8 text-center animate-fade-up">
         <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-amberx-50 text-amberx-500">
@@ -123,7 +124,7 @@ export default function QuizModule({ questions, onComplete, onAnswer, finishedSe
       <div className="mx-5 mt-2 h-1 overflow-hidden rounded-full bg-ink-100">
         <div
           className="h-full rounded-full bg-brand-500 transition-all duration-500"
-          style={{ width: `${((index + (picked ? 1 : 0)) / questions.length) * 100}%` }}
+          style={{ width: `${safePercent(index + (picked ? 1 : 0), questions.length)}%` }}
         />
       </div>
 
