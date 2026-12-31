@@ -20,6 +20,8 @@ import type { Deck, Flashcard, QuizQuestion, QuizSession, StudioState } from '@/
 import { segmentText } from '@/lib/text';
 import { extractFlashcards as extractCards, extractQuizzes as extractQuiz } from '@/lib/extract';
 import { loadState, saveState, createEmptyDeck } from '@/lib/storage';
+import ThemeToggle from '@/components/ThemeToggle';
+import { clampText, safePercent } from '@/logic.js';
 
 const SAMPLE_NOTES = `# The Renormalization Group
 
@@ -74,6 +76,12 @@ export default function App() {
     return () => clearTimeout(t);
   }, [activeDeck?.notes, activeDeck?.id]);
 
+  // ranges for subtle highlight: all current card sources (hook must run
+  // before any early return, otherwise first load crashes with React #310)
+  const subtleRanges = useMemo(() => {
+    return activeDeck ? activeDeck.cards.map((c) => ({ start: c.sourceStart, length: c.sourceLength })) : [];
+  }, [activeDeck]);
+
   if (!activeDeck) return null;
 
   const updateActive = (patch: Partial<Deck>) => {
@@ -84,7 +92,7 @@ export default function App() {
   };
 
   const handleNotesChange = (notes: string) => {
-    updateActive({ notes });
+    updateActive({ notes: clampText(notes) });
   };
 
   const runExtract = () => {
@@ -132,11 +140,6 @@ export default function App() {
     updateActive({ sessions: [...activeDeck.sessions, session] });
   };
 
-  // ranges for subtle highlight: all current card sources
-  const subtleRanges = useMemo(() => {
-    return activeDeck.cards.map((c) => ({ start: c.sourceStart, length: c.sourceLength }));
-  }, [activeDeck.cards]);
-
   const addDeck = () => {
     const deck = createEmptyDeck('Untitled notes', '');
     setState((s) => ({ decks: [...s.decks, deck], activeDeckId: deck.id }));
@@ -161,9 +164,9 @@ export default function App() {
   const wordCount = activeDeck.notes.trim() ? activeDeck.notes.trim().split(/\s+/).length : 0;
 
   return (
-    <div className="flex h-screen flex-col bg-ink-50">
+    <div className="flex h-dvh flex-col bg-ink-50">
       {/* ---------- top bar ---------- */}
-      <header className="z-20 flex h-14 shrink-0 items-center justify-between border-b border-ink-100 bg-white/90 px-4 backdrop-blur md:px-5">
+      <header className="z-20 flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-ink-100 bg-white/90 px-4 py-1 backdrop-blur md:px-5">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-brand-800 text-white shadow-soft">
             <BrainCircuit className="h-5 w-5" />
@@ -176,7 +179,8 @@ export default function App() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <ThemeToggle />
           {/* deck switcher */}
           <div className="relative hidden sm:block">
             <select
@@ -216,12 +220,12 @@ export default function App() {
         <section className="flex min-h-0 flex-1 flex-col border-b border-ink-100 bg-white lg:border-b-0 lg:border-r">
           {/* toolbar */}
           <div className="flex h-11 shrink-0 items-center justify-between border-b border-ink-100 bg-ink-50/60 px-4">
-            <div className="flex items-center gap-2 text-xs font-semibold text-ink-600">
+            <div className="flex min-w-0 flex-1 items-center gap-2 text-xs font-semibold text-ink-600">
               <FileText className="h-3.5 w-3.5 text-brand-600" />
               <input
                 value={activeDeck.title}
-                onChange={(e) => updateActive({ title: e.target.value })}
-                className="w-44 bg-transparent font-semibold text-ink-700 outline-none focus:border-b focus:border-brand-400"
+                onChange={(e) => updateActive({ title: clampText(e.target.value, 200) })}
+                className="w-full min-w-0 bg-transparent font-semibold text-ink-700 outline-none focus:border-b focus:border-brand-400"
                 placeholder="Deck title"
               />
             </div>
@@ -325,7 +329,7 @@ export default function App() {
                   ) : (
                     <ul className="mt-3 space-y-2">
                       {[...activeDeck.sessions].reverse().map((s) => {
-                        const pct = s.total ? Math.round((s.score / s.total) * 100) : 0;
+                        const pct = safePercent(s.score, s.total);
                         return (
                           <li key={s.id} className="flex items-center justify-between rounded-xl border border-ink-100 px-3 py-2 text-xs">
                             <span className="font-medium text-ink-600">

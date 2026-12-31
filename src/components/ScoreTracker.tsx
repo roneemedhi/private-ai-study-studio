@@ -1,4 +1,5 @@
 import type { QuizSession } from '@/types';
+import { safePercent, sanitizeSession } from '@/logic.js';
 
 type Props = {
   sessions: QuizSession[];
@@ -6,13 +7,10 @@ type Props = {
 
 /** A compact bar graph of recent quiz session scores (0–100%). */
 export default function ScoreTracker({ sessions }: Props) {
-  const recent = sessions.slice(-12).reverse();
-  const avg =
-    sessions.length === 0
-      ? 0
-      : Math.round(
-          sessions.reduce((sum, s) => sum + (s.total ? (s.score / s.total) * 100 : 0), 0) / sessions.length,
-        );
+  const safe = (Array.isArray(sessions) ? sessions : []).map(sanitizeSession);
+  const recent = safe.slice(-12).reverse();
+  const avg = safe.length === 0 ? 0
+    : Math.round(safe.reduce((sum, s) => sum + safePercent(s.score, s.total), 0) / safe.length);
 
   return (
     <div className="rounded-2xl border border-ink-100 bg-white p-4 shadow-soft">
@@ -21,7 +19,7 @@ export default function ScoreTracker({ sessions }: Props) {
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-400">Average score</p>
           <p className="font-serif text-3xl font-semibold text-ink-900">{avg}%</p>
         </div>
-        <p className="text-[11px] font-medium text-ink-400">{sessions.length} sessions</p>
+        <p className="text-[11px] font-medium text-ink-400">{safe.length} sessions</p>
       </div>
 
       <div className="mt-4 flex h-16 items-end gap-1.5">
@@ -29,7 +27,7 @@ export default function ScoreTracker({ sessions }: Props) {
           <p className="text-xs text-ink-300">No quizzes taken yet.</p>
         ) : (
           recent.map((s) => {
-            const pct = s.total ? (s.score / s.total) * 100 : 0;
+            const pct = safePercent(s.score, s.total);
             const hue = pct >= 80 ? 'bg-emeraldx-500' : pct >= 50 ? 'bg-amberx-400' : 'bg-rosx-500';
             return (
               <div key={s.id} className="group flex flex-1 flex-col items-center justify-end gap-1">

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight, RotateCcw, Check, Sparkles, Layers } from 'lucide-react';
 import type { Flashcard } from '@/types';
+import { safePercent } from '@/logic.js';
 
 type Props = {
   cards: Flashcard[];
@@ -24,7 +25,8 @@ export default function FlashcardDeck({ cards, onFlip, onMastered }: Props) {
     );
   }
 
-  const card = cards[Math.min(index, cards.length - 1)];
+  const safeIndex = Math.min(Math.max(index, 0), cards.length - 1);
+  const card = cards[safeIndex];
 
   const go = (dir: number) => {
     setFlipped(false);
@@ -46,7 +48,7 @@ export default function FlashcardDeck({ cards, onFlip, onMastered }: Props) {
       {/* progress */}
       <div className="flex items-center justify-between px-5 pt-4 text-xs font-medium text-ink-500">
         <span>
-          Card {index + 1} of {cards.length}
+          Card {safeIndex + 1} of {cards.length}
         </span>
         <span className="flex items-center gap-1.5 text-emeraldx-600">
           <Check className="h-3.5 w-3.5" /> {masteredCount} mastered
@@ -55,7 +57,7 @@ export default function FlashcardDeck({ cards, onFlip, onMastered }: Props) {
       <div className="mx-5 mt-2 h-1 overflow-hidden rounded-full bg-ink-100">
         <div
           className="h-full rounded-full bg-emeraldx-500 transition-all duration-500"
-          style={{ width: `${(masteredCount / cards.length) * 100}%` }}
+          style={{ width: `${safePercent(masteredCount, cards.length)}%` }}
         />
       </div>
 
@@ -86,7 +88,7 @@ export default function FlashcardDeck({ cards, onFlip, onMastered }: Props) {
                 </div>
                 <div className="flex items-center justify-between text-[11px] font-medium text-ink-300">
                   <span>Concept</span>
-                  <span>#{index + 1}</span>
+                  <span>#{safeIndex + 1}</span>
                 </div>
               </div>
 
@@ -114,7 +116,7 @@ export default function FlashcardDeck({ cards, onFlip, onMastered }: Props) {
       </div>
 
       {/* controls */}
-      <div className="flex items-center justify-center gap-2 px-4 pb-4">
+      <div className="flex flex-wrap items-center justify-center gap-2 px-4 pb-4">
         <button
           onClick={() => go(-1)}
           className="flex h-10 w-10 items-center justify-center rounded-full border border-ink-200 bg-white text-ink-600 transition hover:border-ink-300 hover:text-ink-900 active:scale-95"

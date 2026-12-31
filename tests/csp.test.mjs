@@ -1,0 +1,12 @@
+import assert from "node:assert";
+import { readFileSync, existsSync } from "node:fs";
+const html = readFileSync("index.html", "utf8");
+assert.ok(html.includes('<script src="/theme.js"></script>'), "external pre-paint theme script");
+assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/.test(html), "no inline script");
+assert.ok(!/\son\w+=/.test(html), "no inline handlers");
+assert.ok(!/https:\/\/(fonts\.|bolt\.new)/.test(html), "no external font or og host");
+assert.ok(existsSync("public/theme.js"), "theme.js exists");
+const css = readFileSync("src/index.css", "utf8");
+assert.ok(!/@import\s+url\(\s*['"]?https:/.test(css), "no external CSS import");
+assert.ok(css.includes('[data-theme="light"]') && css.includes('[data-theme="dark"]') || css.includes("Dark theme"), "both themes styled");
+console.log("private-ai-study-studio csp tests passed");

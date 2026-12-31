@@ -147,3 +147,82 @@ body {
   background-image: radial-gradient(rgba(54, 63, 82, 0.06) 1px, transparent 1px);
   background-size: 22px 22px;
 }
+
+/* Batch 4 UI/UX and theme audit: alignment, targets, focus, motion. */
+html, body { overflow-x: clip; max-width: 100%; }
+img, svg, video { max-width: 100%; }
+button, input, select, textarea, [role="button"] { min-height: 48px; }
+button { min-width: 48px; }
+input[type="range"] { min-height: 48px; }
+footer a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 8px; }
+:focus-visible { outline: 3px solid #b45309; outline-offset: 2px; }
+[data-theme="dark"] :focus-visible { outline-color: #fcd34d; }
+.theme-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-width: 48px; min-height: 48px; padding: 0 14px; border-radius: 12px; font-size: 14px;
+  font-weight: 600; cursor: pointer; border: 2px solid currentColor; background: transparent; color: inherit; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Light theme (original design) AA fixes. */
+.text-ink-300, .text-ink-400 { color: #5f6b82; }
+.text-ink-400\/80 { color: #52607a; }
+.text-amberx-500 { color: #b45309; }
+.text-amberx-600, .text-amberx-600\/80 { color: #92400e; }
+.text-emeraldx-500, .text-emeraldx-600 { color: #047857; }
+.bg-emeraldx-500 { background-color: #047857; }
+.border-ink-100, .border-ink-200 { border-color: #828da3; }
+.border-ink-300 { border-color: #6b7690; }
+.border-amberx-200 { border-color: #b45309; }
+.theme-toggle { color: #1a2030; background: #ffffff; border-color: #475268; }
+.editor-area, .editor-backdrop { padding: 1.25rem; }
+@media (min-width: 640px) { .editor-area, .editor-backdrop { padding: 2rem 2.25rem; } }
+/* Dark theme: same layout and structure, AA semantic overrides.
+   The existing flashcard flip is functional study UI and is retained. */
+[data-theme="dark"] { color-scheme: dark; }
+[data-theme="dark"] body { background-color: #0f1320; color: #eef2f8; }
+[data-theme="dark"] .bg-ink-50 { background-color: #0f1320; }
+[data-theme="dark"] .bg-white { background-color: #1a2030; }
+[data-theme="dark"] .bg-white\/90 { background-color: rgba(26,32,48,0.96); }
+[data-theme="dark"] .bg-ink-50\/60 { background-color: #141a29; }
+[data-theme="dark"] .bg-ink-100, [data-theme="dark"] .bg-ink-100\/80 { background-color: #262d3d; }
+[data-theme="dark"] .bg-ink-900 { background-color: #1d66f0; }
+[data-theme="dark"] .hover\:bg-ink-800:hover { background-color: #1551dc; }
+[data-theme="dark"] .bg-amberx-50, [data-theme="dark"] .bg-amberx-50\/60 { background-color: #2b2110; }
+[data-theme="dark"] .bg-emeraldx-50 { background-color: #0c2b21; }
+[data-theme="dark"] .from-amberx-50 { --tw-gradient-from: #2b2110 var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(43 33 16 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+[data-theme="dark"] .to-white { --tw-gradient-to: #1a2030 var(--tw-gradient-to-position); }
+[data-theme="dark"] .text-ink-700, [data-theme="dark"] .text-ink-800,
+[data-theme="dark"] .text-ink-900 { color: #f2f5fa; }
+[data-theme="dark"] .text-ink-600 { color: #dbe2ee; }
+[data-theme="dark"] .text-ink-500 { color: #c3cddd; }
+[data-theme="dark"] .text-ink-300, [data-theme="dark"] .text-ink-400,
+[data-theme="dark"] .text-ink-400\/80 { color: #aeb9cb; }
+[data-theme="dark"] .text-brand-600, [data-theme="dark"] .text-brand-700 { color: #8ec6ff; }
+[data-theme="dark"] .text-amberx-500, [data-theme="dark"] .text-amberx-600,
+[data-theme="dark"] .text-amberx-600\/80, [data-theme="dark"] .text-amberx-700 { color: #fcd34d; }
+[data-theme="dark"] .text-emeraldx-500, [data-theme="dark"] .text-emeraldx-600,
+[data-theme="dark"] .text-emeraldx-700 { color: #6ee7b7; }
+[data-theme="dark"] .text-rosx-600 { color: #fda4af; }
+[data-theme="dark"] .border-ink-100, [data-theme="dark"] .border-ink-200,
+[data-theme="dark"] .border-ink-300 { border-color: #828da3; }
+[data-theme="dark"] .border-amberx-200 { border-color: #d97706; }
+[data-theme="dark"] .border-brand-300, [data-theme="dark"] .border-brand-400 { border-color: #59a6ff; }
+[data-theme="dark"] .editor-backdrop { color: #e6ebf4; }
+[data-theme="dark"] .editor-area { caret-color: #8ec6ff; }
+[data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea { color: #f2f5fa; }
+[data-theme="dark"] .theme-toggle { color: #f2f5fa; background: #1a2030; border-color: #8ec6ff; }
+[data-theme="dark"] .grid-bg { background-image: radial-gradient(rgba(238,242,248,0.14) 1px, transparent 1px); }
+@media (max-width: 640px) { .theme-toggle span { display: none; } .theme-toggle { padding: 0 10px; } }
+
+/* Editor: textarea carries the visible text, backdrop only paints highlights.
+   Previously both were transparent over highlighted ranges, hiding the notes. */
+.editor-backdrop { color: transparent; }
+.editor-area { color: #262d3d; }
+.editor-area::placeholder { color: #5f6b82; }
+[data-theme="dark"] .editor-area { color: #e6ebf4; }
+[data-theme="dark"] .editor-area::placeholder { color: #aeb9cb; }
+[data-theme="dark"] .editor-backdrop { color: transparent; }
